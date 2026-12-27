@@ -1,0 +1,64 @@
+enable
+configure terminal
+hostname R-HQ
+no ip domain-lookup
+enable secret News@Secret87
+banner motd #Authorized newsroom staff only#
+line console 0
+ password Con@87
+ login
+ exit
+interface g0/0
+ no shutdown
+ exit
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 10.87.0.1 255.255.255.128
+ exit
+interface g0/0.20
+ encapsulation dot1Q 20
+ ip address 10.87.0.129 255.255.255.192
+ exit
+interface g0/0.30
+ encapsulation dot1Q 30
+ ip address 10.87.1.1 255.255.255.224
+ exit
+interface g0/0.40
+ encapsulation dot1Q 40
+ ip address 10.87.1.33 255.255.255.240
+ exit
+interface g0/1
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+ exit
+interface g0/2
+ ip address 10.87.1.49 255.255.255.252
+ no shutdown
+ exit
+router ospf 1
+ router-id 1.1.1.1
+ network 10.87.0.0 0.0.0.127 area 0
+ network 10.87.0.128 0.0.0.63 area 0
+ network 10.87.1.0 0.0.0.31 area 0
+ network 10.87.1.32 0.0.0.15 area 0
+ network 10.87.1.48 0.0.0.3 area 0
+ passive-interface g0/0.10
+ passive-interface g0/0.20
+ passive-interface g0/0.30
+ passive-interface g0/0.40
+ exit
+router bgp 65087
+ neighbor 203.0.113.1 remote-as 100
+ network 10.87.0.0 mask 255.255.255.128
+ network 10.87.0.128 mask 255.255.255.192
+ network 10.87.0.192 mask 255.255.255.192
+ network 10.87.1.0 mask 255.255.255.224
+ network 10.87.1.32 mask 255.255.255.240
+ exit
+ip domain-name newsdesk.pk
+username admin secret Ssh@87
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+end

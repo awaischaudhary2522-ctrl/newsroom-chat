@@ -1,0 +1,48 @@
+enable
+configure terminal
+hostname HQ-SW2
+no ip domain-lookup
+enable secret News@Secret87
+banner motd #Authorized newsroom staff only#
+line console 0
+ password Con@87
+ login
+ exit
+line vty 0 15
+ password Vty@87
+ login
+ exit
+vlan 10
+ name REPORTERS
+ exit
+vlan 20
+ name EDITORS
+ exit
+vlan 30
+ name ADS
+ exit
+vlan 40
+ name SERVERS
+ exit
+interface g0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40
+ exit
+interface f0/1
+ switchport mode access
+ switchport access vlan 30
+ exit
+interface f0/2
+ switchport mode access
+ switchport access vlan 40
+ exit
+interface f0/3
+ switchport mode access
+ switchport access vlan 40
+ exit
+interface f0/4
+ switchport mode access
+ switchport access vlan 40
+ exit
+end
+write memory

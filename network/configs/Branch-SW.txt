@@ -1,0 +1,16 @@
+enable
+configure terminal
+hostname Branch-SW
+no ip domain-lookup
+enable secret News@Secret87
+banner motd #Authorized newsroom staff only#
+line console 0
+ password Con@87
+ login
+ exit
+line vty 0 15
+ password Vty@87
+ login
+ exit
+end
+write memory

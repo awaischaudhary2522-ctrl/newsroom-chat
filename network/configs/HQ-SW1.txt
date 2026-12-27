@@ -1,0 +1,56 @@
+enable
+configure terminal
+hostname HQ-SW1
+no ip domain-lookup
+enable secret News@Secret87
+banner motd #Authorized newsroom staff only#
+line console 0
+ password Con@87
+ login
+ exit
+line vty 0 15
+ password Vty@87
+ login
+ exit
+vlan 10
+ name REPORTERS
+ exit
+vlan 20
+ name EDITORS
+ exit
+vlan 30
+ name ADS
+ exit
+vlan 40
+ name SERVERS
+ exit
+interface g0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40
+ exit
+interface g0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40
+ exit
+interface f0/1
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface f0/2
+ switchport mode access
+ switchport access vlan 20
+ exit
+interface f0/1
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ exit
+interface f0/2
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ exit
+end
+write memory

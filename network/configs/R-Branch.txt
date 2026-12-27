@@ -1,0 +1,31 @@
+enable
+configure terminal
+hostname R-Branch
+no ip domain-lookup
+enable secret News@Secret87
+banner motd #Authorized newsroom staff only#
+line console 0
+ password Con@87
+ login
+ exit
+line vty 0 4
+ password Vty@87
+ login
+ exit
+interface g0/0
+ ip address 10.87.1.54 255.255.255.252
+ no shutdown
+ exit
+interface g0/1
+ ip address 10.87.0.193 255.255.255.192
+ no shutdown
+ exit
+router ospf 1
+ router-id 3.3.3.3
+ network 10.87.1.52 0.0.0.3 area 1
+ network 10.87.0.192 0.0.0.63 area 1
+ passive-interface g0/1
+ exit
+ip route 0.0.0.0 0.0.0.0 10.87.1.53
+end
+write memory
