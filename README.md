@@ -81,5 +81,3 @@ Traffic is not encrypted and there is no login, so use it only on a trusted netw
 ## Author
 
 Muhammad Awais Chaudhry, BSc Data Science, UET Lahore.
-
-An AI assistant (Claude, by Anthropic) wrote the chat code and device configurations. I built the Packet Tracer network and ran the tests on my own devices.
