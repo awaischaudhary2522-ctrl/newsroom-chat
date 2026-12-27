@@ -1,34 +1,85 @@
-# Newsroom chat (CSC-203L)
-Multi-client TCP chat, Python 3 standard library only, port 5087.
+# Newspaper Office Network and Newsroom Chat
 
-## Run
-Server (Fedora laptop):
+A two-site newspaper network built in Cisco Packet Tracer, plus a multi-client TCP chat written with the Python standard library.
+Project for CSC-203L Computer Networks Lab, UET Lahore.
 
-    sudo firewall-cmd --add-port=5087/tcp     # open until reboot
-    ip -4 -br addr                            # note the Wi-Fi address
-    python3 server.py
+![Logical topology](docs/images/d_topo.png)
 
-Each client (needs client.py and protocol.py), on the same Wi-Fi or hotspot:
+## Features
 
-    python3 client.py <server-ip>
+**Network (simulated)**
+- VLSM addressing from 10.87.0.0/16
+- Four VLANs with router-on-a-stick
+- Two-area OSPF, static default routes, eBGP (AS 65087 to AS 100)
+- DNS, HTTP and DHCP
+- SSH v2 and sticky port security
 
-Commands: plain text = everyone, /pm <name> <text>, /list, /ping, /quit
+**Chat (real devices)**
+- One server, many clients, TCP port 5087
+- Group and private messages, user list, join and leave notices
+- Unique names, round-trip timing with `/ping`
+- Survives dropped connections and oversized input
 
-## Protocol (one UTF-8 line per message, ends with \n)
-| Message | Direction | Example | Receiver does |
-|---|---|---|---|
-| NAME name | C to S | NAME ali | checks it is valid and free |
-| OK name | S to C | OK ali | starts chatting |
-| ERR reason | S to C | ERR that name is taken | shows the reason |
-| MSG text | C to S | MSG story filed | sends it to all others |
-| MSG from text | S to C | MSG ali story filed | shows it |
-| PM to text | C to S | PM sara check page 2 | forwards to that user only |
-| PM from text | S to C | PM ali check page 2 | shows it as private |
-| LIST | C to S | LIST | replies USERS |
-| USERS names | S to C | USERS ali,sara | shows the list |
-| PING stamp | C to S | PING 123.45 | echoes PONG |
-| PONG stamp | S to C | PONG 123.45 | prints round-trip time |
-| JOIN name / LEAVE name | S to C | JOIN sara | shows a notice |
-| QUIT | C to S | QUIT | closes, tells others |
+## Quick start
 
-Why TCP: chat messages must arrive complete and in order. UDP guarantees neither.
+Needs Python 3. No packages to install.
+
+```bash
+# server
+python3 chat/server.py
+
+# each client, in another terminal or on another device on the same network
+python3 chat/client.py <server-ip>
+```
+
+For clients on other devices, open the port on the server first (Fedora):
+
+```bash
+sudo firewall-cmd --add-port=5087/tcp   # lasts until reboot
+ip -4 -br addr                          # shows the server IP
+```
+
+| Command | Action |
+|---|---|
+| plain text | message everyone |
+| `/pm <name> <text>` | private message |
+| `/list` | who is online |
+| `/ping` | round-trip time |
+| `/quit` | leave |
+
+## Protocol
+
+One UTF-8 line per message, ending in `\n`. TCP is a byte stream, so the receiver buffers until it sees the newline.
+
+| Message | Direction | Meaning |
+|---|---|---|
+| `NAME name` | client to server | request a name |
+| `OK name` / `ERR reason` | server to client | accepted or refused |
+| `MSG text` / `MSG from text` | both | group message |
+| `PM to text` / `PM from text` | both | private message |
+| `LIST` / `USERS a,b` | both | online users |
+| `PING stamp` / `PONG stamp` | both | round-trip time |
+| `JOIN name` / `LEAVE name` | server to client | notices |
+| `QUIT` | client to server | disconnect |
+
+## Network
+
+Open [`network/Project_Group01_Newspaper.pkt`](network/Project_Group01_Newspaper.pkt) in Cisco Packet Tracer 9.0 or newer and wait for the links to turn green. Device configurations are in [`network/configs`](network/configs). The passwords in them are lab-only examples.
+
+![Packet Tracer workspace](docs/images/topo.png)
+
+## Tests
+
+```bash
+python3 -m unittest discover tests -v
+```
+
+## Limitations
+
+Traffic is not encrypted and there is no login, so use it only on a trusted network. NAT is not configured in the simulation.
+
+## Author
+
+Muhammad Awais Chaudhry, BSc Data Science, UET Lahore.
+
+An AI assistant (Claude, by Anthropic) wrote the chat code and device configurations. I built the Packet Tracer network and ran the tests on my own devices.
